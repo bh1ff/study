@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Self-Study Programme</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0f14;
+      --surface: #141a23;
+      --surface-2: #1b2331;
+      --border: #243044;
+      --text: #e1e7ef;
+      --text-muted: #8899ae;
+      --accent: #3b82f6;
+      --accent-dim: rgba(59,130,246,.12);
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,.12);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245,158,11,.12);
+      --red: #ef4444;
+      --purple: #a855f7;
+      --purple-dim: rgba(168,85,247,.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11,15,20,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .topbar-brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -.02em; }
+    .topbar-brand span { color: var(--accent); }
+    .topbar-progress {
+      display: flex; align-items: center; gap: 10px;
+      font-size: .85rem; color: var(--text-muted);
+    }
+    .progress-bar-wrap {
+      width: 140px; height: 6px;
+      background: var(--surface-2); border-radius: 3px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--green); border-radius: 3px;
+      transition: width .4s ease;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 960px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center; padding: 48px 0 40px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; letter-spacing: -.03em;
+      line-height: 1.15; margin-bottom: 12px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text-muted); max-width: 560px; margin: 0 auto; font-size: 1.05rem; }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 18px; font-size: .9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      cursor: pointer; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── MONTH CARDS ── */
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .month-card:hover { border-color: var(--accent); }
+    .month-card.completed { border-color: var(--green); }
+
+    .month-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; cursor: pointer; user-select: none;
+    }
+    .month-header-left { display: flex; align-items: center; gap: 14px; }
+    .month-num {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; font-weight: 800; font-size: .95rem;
+    }
+    .month-num.m1 { background: var(--accent-dim); color: var(--accent); }
+    .month-num.m2 { background: var(--green-dim); color: var(--green); }
+    .month-num.m3 { background: var(--amber-dim); color: var(--amber); }
+    .month-num.m4 { background: rgba(239,68,68,.12); color: var(--red); }
+    .month-num.m5 { background: var(--purple-dim); color: var(--purple); }
+    .month-num.m6 { background: rgba(236,72,153,.12); color: #ec4899; }
+
+    .month-title { font-weight: 700; font-size: 1.05rem; }
+    .month-subtitle { font-size: .82rem; color: var(--text-muted); margin-top: 2px; }
+
+    .month-status {
+      font-size: .78rem; font-weight: 600; padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .month-status.not-started { background: var(--surface-2); color: var(--text-muted); }
+    .month-status.in-progress { background: var(--amber-dim); color: var(--amber); }
+    .month-status.done { background: var(--green-dim); color: var(--green); }
+
+    .chevron {
+      transition: transform .3s;
+      color: var(--text-muted);
+    }
+    .month-card.open .chevron { transform: rotate(180deg); }
+
+    .month-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height .4s ease;
+    }
+    .month-card.open .month-body { max-height: 3000px; }
+    .month-content { padding: 0 22px 22px; }
+
+    /* ── WEEK BLOCKS ── */
+    .week {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .week-label {
+      font-size: .75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--accent); margin-bottom: 8px;
+    }
+    .week h4 { font-size: .95rem; font-weight: 700; margin-bottom: 6px; }
+    .week p, .week li { font-size: .88rem; color: var(--text-muted); }
+    .week ul { padding-left: 18px; margin-top: 6px; }
+    .week li { margin-bottom: 4px; }
+
+    /* ── TASK CHECKLIST ── */
+    .task-list { list-style: none; padding: 0; margin-top: 10px; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(36,48,68,.5);
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-check {
+      appearance: none; width: 20px; height: 20px; min-width: 20px;
+      border: 2px solid var(--border); border-radius: 5px;
+      background: var(--surface); cursor: pointer;
+      margin-top: 2px; transition: all .2s;
+    }
+    .task-check:checked {
+      background: var(--green); border-color: var(--green);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M13.3 4.3a1 1 0 0 1 0 1.4l-6 6a1 1 0 0 1-1.4 0l-3-3a1 1 0 1 1 1.4-1.4L6.5 9.6l5.3-5.3a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center; background-size: 14px;
+    }
+    .task-label { font-size: .88rem; cursor: pointer; }
+    .task-check:checked + .task-label {
+      text-decoration: line-through; color: var(--text-muted);
+    }
+
+    /* ── BOOK BADGES ── */
+    .book-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px; margin: 3px 2px;
+      font-size: .78rem; font-weight: 600;
+      text-decoration: none; color: var(--text);
+      transition: all .2s;
+    }
+    .book-badge:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .book-badge .free-tag {
+      background: var(--green-dim); color: var(--green);
+      padding: 1px 6px; border-radius: 4px; font-size: .7rem;
+    }
+    .book-badge .paid-tag {
+      background: var(--amber-dim); color: var(--amber);
+      padding: 1px 6px; border-radius: 4px; font-size: .7rem;
+    }
+
+    /* ── READING LIST TABLE ── */
+    .reading-table {
+      width: 100%; border-collapse: collapse; font-size: .85rem;
+    }
+    .reading-table th {
+      text-align: left; padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-muted); font-weight: 700;
+      font-size: .75rem; text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .reading-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .reading-table tr:hover td { background: var(--surface-2); }
+    .reading-table a { color: var(--accent); text-decoration: none; }
+    .reading-table a:hover { text-decoration: underline; }
+    .access-free {
+      background: var(--green-dim); color: var(--green);
+      padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700;
+    }
+    .access-paid {
+      background: var(--amber-dim); color: var(--amber);
+      padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700;
+    }
+
+    /* ── PRINCIPLES GRID ── */
+    .principles {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px; margin: 20px 0;
+    }
+    .principle-card {
+      background: var(--surface-2); border-radius: var(--radius-sm);
+      padding: 16px; border-left: 3px solid var(--accent);
+    }
+    .principle-card h4 { font-size: .9rem; margin-bottom: 4px; }
+    .principle-card p { font-size: .82rem; color: var(--text-muted); }
+
+    /* ── PROJECT IDEAS ── */
+    .project-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px; margin: 20px 0;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+    }
+    .project-card h4 { font-size: .92rem; margin-bottom: 6px; }
+    .project-card p { font-size: .82rem; color: var(--text-muted); }
+    .project-tag {
+      display: inline-block; font-size: .7rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px; margin-top: 8px;
+      text-transform: uppercase; letter-spacing: .04em;
+    }
+    .project-tag.mechanics { background: var(--accent-dim); color: var(--accent); }
+    .project-tag.materials { background: var(--green-dim); color: var(--green); }
+    .project-tag.fluids { background: var(--amber-dim); color: var(--amber); }
+    .project-tag.thermo { background: rgba(239,68,68,.12); color: var(--red); }
+    .project-tag.design { background: var(--purple-dim); color: var(--purple); }
+    .project-tag.manufacturing { background: rgba(236,72,153,.12); color: #ec4899; }
+
+    /* ── COMMONPLACE TEMPLATE ── */
+    .commonplace {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 22px; margin: 20px 0;
+    }
+    .commonplace h3 { font-size: 1rem; margin-bottom: 12px; }
+    .commonplace-field {
+      margin-bottom: 12px;
+    }
+    .commonplace-field label {
+      display: block; font-size: .78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .04em;
+      color: var(--accent); margin-bottom: 4px;
+    }
+    .commonplace-field p {
+      font-size: .85rem; color: var(--text-muted); font-style: italic;
+    }
+
+    /* ── SECTION HEADINGS ── */
+    .section-title {
+      font-size: 1.3rem; font-weight: 800; margin-bottom: 6px;
+      letter-spacing: -.02em;
+    }
+    .section-desc {
+      font-size: .92rem; color: var(--text-muted); margin-bottom: 20px;
+    }
+
+    /* ── TOPBAR EXTRAS ── */
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: var(--radius-sm);
+      padding: 6px 12px; font-size: .78rem; font-weight: 600;
+      cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 5px;
+    }
+    .topbar-btn:hover { border-color: var(--accent); color: var(--text); }
+    .search-wrap {
+      position: relative; display: flex; align-items: center;
+    }
+    .search-input {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: var(--radius-sm);
+      padding: 6px 12px 6px 30px; font-size: .82rem; width: 160px;
+      outline: none; transition: all .2s;
+    }
+    .search-input:focus { border-color: var(--accent); width: 220px; }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-icon {
+      position: absolute; left: 9px; color: var(--text-muted);
+      pointer-events: none; width: 14px; height: 14px;
+    }
+    .search-kbd {
+      position: absolute; right: 6px; font-size: .65rem;
+      color: var(--text-muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 3px;
+      padding: 1px 5px; pointer-events: none;
+    }
+    .backup-label {
+      font-size: .65rem; color: var(--text-muted); white-space: nowrap;
+    }
+
+    /* ── DASHBOARD ── */
+    .dash-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 24px;
+    }
+    .dash-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .dash-card h3 {
+      font-size: .78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .dash-big-num {
+      font-size: 2.4rem; font-weight: 800; line-height: 1;
+      margin-bottom: 4px;
+    }
+    .dash-sub { font-size: .82rem; color: var(--text-muted); }
+    .streak-fire { color: var(--amber); }
+    .dash-card-wide { grid-column: 1 / -1; }
+    .heatmap-wrap { overflow-x: auto; padding: 4px 0; }
+    .heatmap {
+      display: flex; gap: 3px;
+    }
+    .heatmap-col {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .heatmap-cell {
+      width: 14px; height: 14px; border-radius: 3px;
+      background: var(--surface-2);
+    }
+    .heatmap-cell.l1 { background: rgba(34,197,94,.25); }
+    .heatmap-cell.l2 { background: rgba(34,197,94,.5); }
+    .heatmap-cell.l3 { background: rgba(34,197,94,.75); }
+    .heatmap-cell.l4 { background: rgba(34,197,94,1); }
+    .heatmap-cell[title] { cursor: default; }
+    .heatmap-months {
+      display: flex; font-size: .65rem; color: var(--text-muted);
+      margin-top: 6px; gap: 3px;
+    }
+    .heatmap-months span { width: 14px; text-align: center; }
+    .heatmap-legend {
+      display: flex; align-items: center; gap: 4px;
+      font-size: .7rem; color: var(--text-muted); margin-top: 8px;
+    }
+    .month-bars {
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .month-bar-item {
+      flex: 1; min-width: 120px;
+    }
+    .month-bar-label {
+      font-size: .78rem; font-weight: 600; margin-bottom: 4px;
+      display: flex; justify-content: space-between;
+    }
+    .month-bar-track {
+      height: 8px; background: var(--surface-2);
+      border-radius: 4px; overflow: hidden;
+    }
+    .month-bar-fill {
+      height: 100%; border-radius: 4px;
+      transition: width .4s ease;
+    }
+    .month-bar-fill.m1 { background: var(--accent); }
+    .month-bar-fill.m2 { background: var(--green); }
+    .month-bar-fill.m3 { background: var(--amber); }
+    .month-bar-fill.m4 { background: var(--red); }
+    .month-bar-fill.m5 { background: var(--purple); }
+    .month-bar-fill.m6 { background: #ec4899; }
+    .next-up-card {
+      background: var(--accent-dim); border: 1px solid rgba(59,130,246,.3);
+      border-radius: var(--radius-sm); padding: 14px 18px;
+      cursor: pointer; transition: all .2s;
+    }
+    .next-up-card:hover { border-color: var(--accent); }
+    .next-up-card .next-label {
+      font-size: .75rem; font-weight: 700; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px;
+    }
+    .next-up-card .next-task { font-size: .9rem; }
+    .next-up-card .next-month { font-size: .78rem; color: var(--text-muted); margin-top: 2px; }
+    .dash-study-time { color: var(--accent); }
+
+    /* ── NOTES SYSTEM ── */
+    .note-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); padding: 2px; margin-left: auto;
+      opacity: .5; transition: all .2s; flex-shrink: 0;
+    }
+    .note-btn:hover, .note-btn.has-note { opacity: 1; color: var(--accent); }
+    .note-btn svg { width: 16px; height: 16px; display: block; }
+    .note-area {
+      display: none; width: 100%; margin-top: 8px; padding-left: 30px;
+    }
+    .note-area.open { display: block; }
+    .note-area textarea {
+      width: 100%; min-height: 60px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); padding: 10px; font-size: .82rem;
+      font-family: inherit; resize: vertical; outline: none;
+      transition: border-color .2s;
+    }
+    .note-area textarea:focus { border-color: var(--accent); }
+    .note-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); display: none; flex-shrink: 0;
+    }
+    .note-dot.visible { display: block; }
+    .reflection-box {
+      background: var(--surface-2); border-radius: var(--radius-sm);
+      padding: 16px 18px; margin-top: 16px;
+      border-left: 3px solid var(--purple);
+    }
+    .reflection-box h4 {
+      font-size: .82rem; font-weight: 700; color: var(--purple);
+      margin-bottom: 4px;
+    }
+    .reflection-box p {
+      font-size: .78rem; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .reflection-box textarea {
+      width: 100%; min-height: 80px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); padding: 10px; font-size: .82rem;
+      font-family: inherit; resize: vertical; outline: none;
+    }
+    .reflection-box textarea:focus { border-color: var(--purple); }
+
+    /* ── TIMER WIDGET ── */
+    .timer-widget {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+    }
+    .timer-toggle {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--accent); border: none; color: #fff;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(59,130,246,.4);
+      transition: transform .2s;
+    }
+    .timer-toggle:hover { transform: scale(1.08); }
+    .timer-toggle svg { width: 24px; height: 24px; }
+    .timer-panel {
+      display: none; position: absolute; bottom: 64px; right: 0;
+      width: 260px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 8px 32px rgba(0,0,0,.5);
+    }
+    .timer-panel.open { display: block; }
+    .timer-display {
+      font-size: 2.2rem; font-weight: 800; text-align: center;
+      font-variant-numeric: tabular-nums; margin: 10px 0;
+    }
+    .timer-controls {
+      display: flex; gap: 8px; justify-content: center; margin-bottom: 12px;
+    }
+    .timer-btn {
+      padding: 6px 16px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .timer-btn:hover { border-color: var(--accent); }
+    .timer-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .timer-btn.primary:hover { background: #2563eb; }
+    .timer-presets {
+      display: flex; gap: 6px; justify-content: center; margin-bottom: 12px;
+    }
+    .timer-preset {
+      padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--border); background: none;
+      color: var(--text-muted); font-size: .75rem; font-weight: 600;
+      cursor: pointer; transition: all .2s;
+    }
+    .timer-preset:hover, .timer-preset.active { border-color: var(--accent); color: var(--accent); }
+    .timer-total {
+      text-align: center; font-size: .78rem; color: var(--text-muted);
+      border-top: 1px solid var(--border); padding-top: 10px;
+    }
+
+    /* ── FORMULA CARDS ── */
+    .formula-section { margin-bottom: 24px; }
+    .formula-section-title {
+      font-size: 1rem; font-weight: 700; margin-bottom: 12px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .formula-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); margin-bottom: 10px;
+      overflow: hidden; transition: border-color .2s;
+    }
+    .formula-card:hover { border-color: var(--accent); }
+    .formula-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; cursor: pointer; user-select: none;
+    }
+    .formula-header h4 { font-size: .9rem; font-weight: 700; }
+    .formula-body {
+      max-height: 0; overflow: hidden; transition: max-height .3s ease;
+    }
+    .formula-card.open .formula-body { max-height: 600px; }
+    .formula-card.open .formula-chevron { transform: rotate(180deg); }
+    .formula-chevron { transition: transform .3s; color: var(--text-muted); }
+    .formula-content { padding: 0 16px 16px; }
+    .formula-eq {
+      background: var(--bg); border-radius: var(--radius-sm);
+      padding: 12px 16px; margin-bottom: 10px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: 1.1rem; text-align: center; line-height: 1.8;
+    }
+    .formula-eq .var { font-style: italic; }
+    .formula-eq .sub { font-size: .7em; vertical-align: sub; }
+    .formula-eq .sup { font-size: .7em; vertical-align: super; }
+    .formula-meta { font-size: .82rem; color: var(--text-muted); }
+    .formula-meta strong { color: var(--text); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+    .formula-meta p { margin-top: 2px; margin-bottom: 8px; }
+
+    /* ── TOAST ── */
+    .toast-container {
+      position: fixed; top: 72px; right: 20px; z-index: 300;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 18px;
+      font-size: .85rem; font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,.4);
+      animation: toastIn .3s ease, toastOut .3s ease 2.7s forwards;
+      display: flex; align-items: center; gap: 8px;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(40px); } }
+
+    /* ── CONFETTI ── */
+    .confetti-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 400; overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute; width: 10px; height: 10px;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
+    }
+
+    /* ── MONTH BADGE ── */
+    .month-badge {
+      display: none; width: 22px; height: 22px; color: var(--green);
+    }
+    .month-badge.earned { display: inline-block; }
+
+    /* ── SEARCH HIGHLIGHT ── */
+    .search-highlight {
+      background: rgba(245,158,11,.3); border-radius: 2px;
+      outline: 2px solid rgba(245,158,11,.5);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .topbar { padding: 0 14px; flex-wrap: wrap; height: auto; min-height: 60px; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+      .topbar-actions { width: 100%; justify-content: flex-end; order: 3; }
+      .search-input { width: 120px; }
+      .search-input:focus { width: 160px; }
+      .container { padding: 20px 14px 60px; }
+      .month-header { padding: 14px 16px; }
+      .month-content { padding: 0 16px 16px; }
+      .principles { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: 1fr; }
+      .tabs { gap: 0; }
+      .tab { padding: 10px 12px; font-size: .82rem; }
+      .dash-grid { grid-template-columns: 1fr; }
+      .timer-panel { right: -10px; width: 240px; }
+      .backup-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════ TOPBAR ════ -->
+<div class="topbar">
+  <div class="topbar-brand"><span>ENG</span> Self-Study</div>
+  <div class="topbar-progress">
+    <span id="progressLabel">0 / 108 tasks</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="topbar-actions">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M10 10L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search..." autocomplete="off">
+      <span class="search-kbd" id="searchKbd">/</span>
+    </div>
+    <button class="topbar-btn" id="exportBtn" title="Export progress">&#8595; Export</button>
+    <button class="topbar-btn" id="importBtn" title="Import progress">&#8593; Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+    <span class="backup-label" id="backupLabel"></span>
+  </div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="container">
+
+  <div class="hero">
+    <h1>Engineering <span>Self-Study</span> Programme</h1>
+    <p>A structured 6-month path through mechanics, materials, fluids, thermodynamics, design, and manufacturing. Read to sharpen perception, calculate to discipline thought, build to expose ignorance.</p>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="roadmap">Roadmap</button>
+    <button class="tab" data-tab="reading">Reading List</button>
+    <button class="tab" data-tab="projects">Projects</button>
+    <button class="tab" data-tab="formulas">Formulas</button>
+    <button class="tab" data-tab="method">Method</button>
+  </div>
+
+  <!-- ════════ TAB: DASHBOARD ════════ -->
+  <div class="tab-panel active" id="panel-dashboard">
+    <h2 class="section-title">Dashboard</h2>
+    <p class="section-desc">Your study progress at a glance.</p>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>Study Streak</h3>
+        <div class="dash-big-num streak-fire" id="dashStreak">0</div>
+        <div class="dash-sub">consecutive days</div>
+      </div>
+      <div class="dash-card">
+        <h3>Study Time</h3>
+        <div class="dash-big-num dash-study-time" id="dashTime">0h</div>
+        <div class="dash-sub" id="dashTimeSub">total logged</div>
+      </div>
+      <div class="dash-card dash-card-wide">
+        <h3>Activity Heatmap</h3>
+        <div class="heatmap-wrap">
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+        <div class="heatmap-legend">
+          <span>Less</span>
+          <div class="heatmap-cell"></div>
+          <div class="heatmap-cell l1"></div>
+          <div class="heatmap-cell l2"></div>
+          <div class="heatmap-cell l3"></div>
+          <div class="heatmap-cell l4"></div>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="dash-card dash-card-wide">
+        <h3>Month Progress</h3>
+        <div class="month-bars" id="monthBars"></div>
+      </div>
+      <div class="dash-card dash-card-wide" id="nextUpWrap">
+        <h3>Next Up</h3>
+        <div class="next-up-card" id="nextUpCard" onclick="goToNextTask()">
+          <div class="next-label">Next task</div>
+          <div class="next-task" id="nextUpTask">All done!</div>
+          <div class="next-month" id="nextUpMonth"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: ROADMAP ════════ -->
+  <div class="tab-panel" id="panel-roadmap">
+
+    <!-- MONTH 1 -->
+    <div class="month-card open" data-month="1">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m1">1</div>
+          <div>
+            <div class="month-title">Intuition &amp; Mechanics</div>
+            <div class="month-subtitle">Statics, dynamics, free-body diagrams, forces</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <strong style="font-size:.82rem;color:var(--text-muted);">Core Reading:</strong><br>
+            <a class="book-badge" href="https://www.amazon.co.uk/New-Science-Strong-Materials/dp/B0014CBFK2" target="_blank">The New Science of Strong Materials <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.amazon.co.uk/Engineer-Human-Failure-Successful-Design-ebook/dp/B07HM7NP5R" target="_blank">To Engineer Is Human <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.wiley.com/en-gb/Meriam%27s%2BEngineering+Mechanics%3A+Dynamics%2C+Global+Edition%2C+SI+Version%2C+9th%2BEdition-p-9781119650393" target="_blank">Meriam &amp; Kraige <span class="paid-tag">Paid</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Build Intuition</div>
+            <h4>Read, observe, question</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-1"><label class="task-label">Read Gordon: <em>The New Science of Strong Materials</em> &mdash; chapters 1&ndash;6</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-2"><label class="task-label">Read Petroski: <em>To Engineer Is Human</em> &mdash; chapters 1&ndash;8</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-3"><label class="task-label">Read Babinsky: <a href="https://www3.eng.cam.ac.uk/outreach/Project-resources/Wind-turbine/howwingswork.pdf" target="_blank"><em>How Do Wings Work?</em></a> (free PDF)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-4"><label class="task-label">Pick 5 everyday objects. Sketch the load paths through each one by hand</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-5"><label class="task-label">Start your Engineering Commonplace Book (see Method tab)</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Statics &amp; Dynamics</div>
+            <h4>Free-body diagrams, equilibrium, Newton's laws</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-6"><label class="task-label">Meriam &amp; Kraige: Statics &mdash; Ch 1&ndash;4 (forces, moments, equilibrium)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-7"><label class="task-label">Solve 15+ statics problems by hand. Draw every FBD</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-8"><label class="task-label">Meriam &amp; Kraige: Dynamics &mdash; Ch 1&ndash;3 (kinematics, kinetics)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-9"><label class="task-label">Solve 10+ dynamics problems by hand</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-10"><label class="task-label">Analyse a real structure (bridge, crane, shelf bracket) &mdash; sketch forces, identify load paths, estimate safety factor</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="1-11"><label class="task-label">Write commonplace entry: governing equations, assumptions, typical scales</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH 2 -->
+    <div class="month-card" data-month="2">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m2">2</div>
+          <div>
+            <div class="month-title">Materials</div>
+            <div class="month-subtitle">Properties, selection, failure modes, stress-strain</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <a class="book-badge" href="https://www.amazon.co.uk/Engineering-Materials-Introduction-Properties-Applications-ebook/dp/B07L74CKQR" target="_blank">Ashby &amp; Jones <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.cisl.cam.ac.uk/system/files/documents/julian-allwood-sustainable-materials-with-both-eye.pdf" target="_blank">Sustainable Materials <span class="free-tag">Free</span></a>
+            <a class="book-badge" href="https://harpercollins.co.uk/products/the-geckos-foot-how-scientists-are-taking-a-leaf-from-natures-book-peter-forbes" target="_blank">The Gecko's Foot <span class="paid-tag">Paid</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Properties &amp; Behaviour</div>
+            <h4>Stress, strain, elastic modulus, yield, fatigue</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-1"><label class="task-label">Ashby &amp; Jones: Ch 1&ndash;8 (atomic bonds, elasticity, strength, fracture)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-2"><label class="task-label">Draw stress-strain curves for steel, aluminium, polymer, ceramic from memory</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-3"><label class="task-label">Solve 10+ problems: bending, torsion, buckling, stress concentrations</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-4"><label class="task-label">Read <em>The Gecko's Foot</em> for bio-inspired materials thinking</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-5"><label class="task-label">Commonplace entry: canonical failure modes with real examples</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Selection &amp; Sustainability</div>
+            <h4>Material selection charts, trade-offs, lifecycle</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-6"><label class="task-label">Ashby &amp; Jones: Ch 9&ndash;14 (material selection, Ashby charts)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-7"><label class="task-label">Use Ashby charts to select materials for 3 different applications</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-8"><label class="task-label">Read Allwood &amp; Cullen: <em>Sustainable Materials</em> (free PDF) &mdash; skim Part 1, study Part 2</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-9"><label class="task-label">Compare materials for a bike stem or drone arm: weight, cost, stiffness, fatigue</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="2-10"><label class="task-label">Commonplace entry: material families, selection strategy, sustainability trade-offs</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH 3 -->
+    <div class="month-card" data-month="3">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m3">3</div>
+          <div>
+            <div class="month-title">Fluids</div>
+            <div class="month-subtitle">Bernoulli, viscosity, drag, lift, pipe flow</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <a class="book-badge" href="https://www3.eng.cam.ac.uk/outreach/Project-resources/Wind-turbine/howwingswork.pdf" target="_blank">How Do Wings Work? <span class="free-tag">Free</span></a>
+            <a class="book-badge" href="https://www.amazon.co.uk/Mechanics-Fluids-B-S-Massey/dp/0442305494" target="_blank">Massey <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.amazon.co.uk/Fluid-Mechanics-Frank-White/dp/0073398276" target="_blank">White <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.amazon.co.uk/Introduction-Fluid-Mechanics-Robert-Fox/dp/0471202312" target="_blank">Fox &amp; McDonald <span class="paid-tag">Paid</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Fundamentals</div>
+            <h4>Fluid statics, Bernoulli, continuity, Reynolds number</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-1"><label class="task-label">Choose one textbook (Massey, White, or Fox &amp; McDonald): Ch 1&ndash;5</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-2"><label class="task-label">Re-read Babinsky paper with new understanding of circulation and pressure</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-3"><label class="task-label">Solve 10+ problems: hydrostatics, Bernoulli applications, flow rates</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-4"><label class="task-label">Estimate Reynolds numbers for: tap water, blood flow, aircraft, swimming</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-5"><label class="task-label">Commonplace entry: Bernoulli, continuity, Re ranges, laminar vs turbulent</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Applied Flow</div>
+            <h4>Pipe flow, drag, lift, boundary layers</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-6"><label class="task-label">Continue textbook: Ch 6&ndash;9 (pipe flow, drag, external flow)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-7"><label class="task-label">Solve 10+ problems: pipe losses, drag coefficients, lift estimates</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-8"><label class="task-label">Analyse a real system: wing section, pipe network, fan, or pump</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-9"><label class="task-label">Compare drag on different shapes &mdash; sketch flow patterns</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="3-10"><label class="task-label">Commonplace entry: Moody chart, drag regimes, boundary layer basics</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH 4 -->
+    <div class="month-card" data-month="4">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m4">4</div>
+          <div>
+            <div class="month-title">Thermodynamics &amp; Energy</div>
+            <div class="month-subtitle">First &amp; second law, cycles, heat transfer, energy systems</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <a class="book-badge" href="https://www.withouthotair.com/download.html" target="_blank">Sustainable Energy &mdash; Without the Hot Air <span class="free-tag">Free</span></a>
+            <a class="book-badge" href="https://www.pearson.com/en-gb/subject-catalog/p/applied-thermodynamics-for-engineering-technologists/P200000004119/9780582091931" target="_blank">Eastop &amp; McConkey <span class="paid-tag">Paid</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Laws &amp; Cycles</div>
+            <h4>First law, second law, entropy, ideal cycles</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-1"><label class="task-label">Eastop &amp; McConkey: Ch 1&ndash;6 (properties, first law, second law, cycles)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-2"><label class="task-label">Solve 10+ problems: energy balances, Carnot, Otto, Rankine cycles</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-3"><label class="task-label">Draw P-V and T-S diagrams for each cycle from memory</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-4"><label class="task-label">Commonplace entry: laws, cycle efficiencies, key assumptions</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Energy Systems</div>
+            <h4>Heat transfer, real-world energy, sustainability</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-5"><label class="task-label">Eastop &amp; McConkey: Ch 7&ndash;10 (heat transfer, steam, gas turbines)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-6"><label class="task-label">Read MacKay: <em>Sustainable Energy</em> (free) &mdash; Part I and key chapters of Part II</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-7"><label class="task-label">Estimate your household heating demand and insulation payback</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-8"><label class="task-label">Solve 8+ problems: conduction, convection, heat exchangers</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-9"><label class="task-label">Analyse an energy system: car engine, heat pump, or power station</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="4-10"><label class="task-label">Commonplace entry: heat transfer modes, energy scales, efficiency limits</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH 5 -->
+    <div class="month-card" data-month="5">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m5">5</div>
+          <div>
+            <div class="month-title">Design</div>
+            <div class="month-subtitle">Systematic design, mechanical components, trade-offs</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <a class="book-badge" href="https://www.amazon.co.uk/Shigleys-Mechanical-Engineering-McGraw-Hill-Hardcover/dp/B011MEU3MC" target="_blank">Shigley <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.amazon.co.uk/Engineering-Design-Systematic-Approach-Pahl/dp/1846283183" target="_blank">Pahl &amp; Beitz <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.hup.harvard.edu/books/9780674463684" target="_blank">Invention by Design <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://wwnorton.com/books/9780393319903" target="_blank">Cats' Paws and Catapults <span class="paid-tag">Paid</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Systematic Design</div>
+            <h4>Design process, requirements, concept generation</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-1"><label class="task-label">Pahl &amp; Beitz: Ch 1&ndash;5 (design process, requirements, concept phase)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-2"><label class="task-label">Read Petroski: <em>Invention by Design</em> &mdash; study 3 case studies in detail</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-3"><label class="task-label">Read Vogel: <em>Cats' Paws and Catapults</em> for biological design parallels</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-4"><label class="task-label">Write a design specification for an everyday object (kettle, phone stand, desk lamp)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-5"><label class="task-label">Generate 3+ concepts and evaluate using a decision matrix</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Mechanical Components</div>
+            <h4>Fasteners, bearings, gears, shafts, safety factors</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-6"><label class="task-label">Shigley: Ch 1&ndash;5 (loading, stress, deflection, fatigue)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-7"><label class="task-label">Shigley: Ch 7&ndash;11 (bolts, springs, bearings, gears)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-8"><label class="task-label">Solve 10+ component design problems with safety factor calculations</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-9"><label class="task-label">Redesign a mechanical product: specify materials, tolerances, fasteners</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="5-10"><label class="task-label">Commonplace entry: standard components, selection rules, design heuristics</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTH 6 -->
+    <div class="month-card" data-month="6">
+      <div class="month-header" onclick="toggleMonth(this)">
+        <div class="month-header-left">
+          <div class="month-num m6">6</div>
+          <div>
+            <div class="month-title">Manufacturing &amp; Systems</div>
+            <div class="month-subtitle">Processes, tolerances, DFM, capstone project</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="month-status not-started" data-status>Not started</span>
+          <svg class="chevron" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="month-body">
+        <div class="month-content">
+          <div style="margin-bottom:14px;">
+            <a class="book-badge" href="https://www.amazon.co.uk/Manufacturing-Engineering-Technology-International-Kalpakjian/dp/0130174408" target="_blank">Kalpakjian <span class="paid-tag">Paid</span></a>
+            <a class="book-badge" href="https://www.cisl.cam.ac.uk/system/files/documents/julian-allwood-sustainable-materials-with-both-eye.pdf" target="_blank">Sustainable Materials <span class="free-tag">Free</span></a>
+            <a class="book-badge" href="https://raeng.org.uk/media/0gqhxmyy/engineering-in-society.pdf" target="_blank">Engineering in Society <span class="free-tag">Free</span></a>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 1&ndash;2: Manufacturing Processes</div>
+            <h4>Casting, machining, forming, joining, additive</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-1"><label class="task-label">Kalpakjian: Ch 1&ndash;6 (overview, casting, bulk deformation)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-2"><label class="task-label">Kalpakjian: Ch 7&ndash;12 (sheet metal, machining, joining, finishing)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-3"><label class="task-label">For 5 everyday objects: identify the manufacturing process used and why</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-4"><label class="task-label">Read RAEng: <em>Engineering in Society</em> (free PDF)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-5"><label class="task-label">Commonplace entry: process selection rules, tolerance ranges, cost drivers</label></li>
+            </ul>
+          </div>
+
+          <div class="week">
+            <div class="week-label">Weeks 3&ndash;4: Capstone Tradeoff Study</div>
+            <h4>Full concept-to-manufacture analysis</h4>
+            <ul class="task-list">
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-6"><label class="task-label">Choose a product to redesign (e.g. hand tool, bracket, consumer device)</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-7"><label class="task-label">Write full design spec: requirements, loads, constraints, target cost</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-8"><label class="task-label">Select materials using Ashby charts and justify choices</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-9"><label class="task-label">Calculate critical stresses, safety factors, and deflections</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-10"><label class="task-label">Specify manufacturing process, tolerances, and assembly sequence</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-11"><label class="task-label">Write up trade-offs: what you chose, what you rejected, and why</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-12"><label class="task-label">Re-read Allwood &amp; Cullen sustainability chapters &mdash; assess your design's lifecycle</label></li>
+              <li class="task-item"><input type="checkbox" class="task-check" data-id="6-13"><label class="task-label">Compile final portfolio: 3&ndash;5 best analyses from across the programme</label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════ TAB: READING LIST ════════ -->
+  <div class="tab-panel" id="panel-reading">
+    <h2 class="section-title">Full Reading List</h2>
+    <p class="section-desc">All titles from the Balliol (Oxford), Bath MEng, and supplementary lists. Free resources highlighted.</p>
+
+    <div style="overflow-x:auto;">
+      <table class="reading-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author(s)</th>
+            <th>Access</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.withouthotair.com/download.html" target="_blank">Sustainable Energy &ndash; Without the Hot Air</a></td>
+            <td>David J.C. MacKay</td>
+            <td><span class="access-free">Free</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www3.eng.cam.ac.uk/outreach/Project-resources/Wind-turbine/howwingswork.pdf" target="_blank">How Do Wings Work?</a></td>
+            <td>Holger Babinsky</td>
+            <td><span class="access-free">Free</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.cisl.cam.ac.uk/system/files/documents/julian-allwood-sustainable-materials-with-both-eye.pdf" target="_blank">Sustainable Materials &ndash; With Both Eyes Open</a></td>
+            <td>Julian Allwood, Jonathan Cullen</td>
+            <td><span class="access-free">Free</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://raeng.org.uk/media/0gqhxmyy/engineering-in-society.pdf" target="_blank">Engineering in Society</a></td>
+            <td>Royal Academy of Engineering</td>
+            <td><span class="access-free">Free</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/New-Science-Strong-Materials/dp/B0014CBFK2" target="_blank">The New Science of Strong Materials</a></td>
+            <td>J.E. Gordon</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Balliol</td>
+          </tr>
+          <tr>
+            <td><a href="https://wwnorton.com/books/9780393319903" target="_blank">Cats' Paws and Catapults</a></td>
+            <td>Steven Vogel</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://harpercollins.co.uk/products/the-geckos-foot-how-scientists-are-taking-a-leaf-from-natures-book-peter-forbes" target="_blank">The Gecko's Foot</a></td>
+            <td>Peter Forbes</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.hup.harvard.edu/books/9780674463684" target="_blank">Invention by Design</a></td>
+            <td>Henry Petroski</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Engineer-Human-Failure-Successful-Design-ebook/dp/B07HM7NP5R" target="_blank">To Engineer Is Human</a></td>
+            <td>Henry Petroski</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>General</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Engineering-Materials-Introduction-Properties-Applications-ebook/dp/B07L74CKQR" target="_blank">Engineering Materials 1</a></td>
+            <td>M.F. Ashby, D.R.H. Jones</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Balliol / Bath</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Mechanics-Fluids-B-S-Massey/dp/0442305494" target="_blank">Mechanics of Fluids</a></td>
+            <td>B.S. Massey</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Balliol</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Fluid-Mechanics-Frank-White/dp/0073398276" target="_blank">Fluid Mechanics</a></td>
+            <td>Frank M. White</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Balliol</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.wiley.com/en-gb/Meriam%27s%2BEngineering+Mechanics%3A+Dynamics%2C+Global+Edition%2C+SI+Version%2C+9th%2BEdition-p-9781119650393" target="_blank">Engineering Mechanics: Statics &amp; Dynamics</a></td>
+            <td>J.L. Meriam, L.G. Kraige</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Balliol</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Shigleys-Mechanical-Engineering-McGraw-Hill-Hardcover/dp/B011MEU3MC" target="_blank">Mechanical Engineering Design</a></td>
+            <td>J.E. Shigley, C.R. Mischke</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Bath</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Engineering-Design-Systematic-Approach-Pahl/dp/1846283183" target="_blank">Engineering Design: A Systematic Approach</a></td>
+            <td>G. Pahl, W. Beitz</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Bath</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Manufacturing-Engineering-Technology-International-Kalpakjian/dp/0130174408" target="_blank">Manufacturing Engineering and Technology</a></td>
+            <td>S. Kalpakjian</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Bath</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.amazon.co.uk/Introduction-Fluid-Mechanics-Robert-Fox/dp/0471202312" target="_blank">Introduction to Fluid Mechanics</a></td>
+            <td>Fox, McDonald, Pritchard</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Bath</td>
+          </tr>
+          <tr>
+            <td><a href="https://www.pearson.com/en-gb/subject-catalog/p/applied-thermodynamics-for-engineering-technologists/P200000004119/9780582091931" target="_blank">Applied Thermodynamics for Engineering Technologists</a></td>
+            <td>T.D. Eastop, A. McConkey</td>
+            <td><span class="access-paid">Paid</span></td>
+            <td>Bath</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: PROJECTS ════════ -->
+  <div class="tab-panel" id="panel-projects">
+    <h2 class="section-title">Project Ideas</h2>
+    <p class="section-desc">Small, analytical projects to apply each month's learning. Keep them focused: analysis, trade-off, communication.</p>
+
+    <div class="project-grid">
+      <div class="project-card">
+        <h4>Bookshelf Bracket Analysis</h4>
+        <p>Design a wall-mounted shelf bracket. Draw FBD, calculate reaction forces, select material, determine factor of safety for a stated load.</p>
+        <span class="project-tag mechanics">Mechanics</span>
+      </div>
+      <div class="project-card">
+        <h4>Bike Stem Material Comparison</h4>
+        <p>Compare steel, aluminium, titanium, and carbon fibre for a bicycle stem. Evaluate weight, stiffness, cost, fatigue life, and manufacturability.</p>
+        <span class="project-tag materials">Materials</span>
+      </div>
+      <div class="project-card">
+        <h4>Chair Failure Analysis</h4>
+        <p>Pick a cheap chair that broke. Identify the failure mode, calculate the stress at the failure point, and propose a redesign.</p>
+        <span class="project-tag mechanics">Mechanics</span>
+        <span class="project-tag materials">Materials</span>
+      </div>
+      <div class="project-card">
+        <h4>Simple Wing Lift &amp; Drag</h4>
+        <p>Model lift and drag trends for a NACA 0012 at varying angles of attack. Compare with published data. Sketch pressure distributions.</p>
+        <span class="project-tag fluids">Fluids</span>
+      </div>
+      <div class="project-card">
+        <h4>Home Pipe Network</h4>
+        <p>Map your home's water pipe network. Estimate pressure drops, flow rates, and identify the bottleneck. Calculate Reynolds numbers.</p>
+        <span class="project-tag fluids">Fluids</span>
+      </div>
+      <div class="project-card">
+        <h4>Household Heating Demand</h4>
+        <p>Estimate your home's annual heating demand. Calculate heat loss through walls, windows, roof. Evaluate insulation payback period.</p>
+        <span class="project-tag thermo">Thermo</span>
+      </div>
+      <div class="project-card">
+        <h4>Everyday Object Redesign</h4>
+        <p>Pick a product (kettle, desk lamp, phone stand). Write a full spec, select materials, specify manufacturing, and justify trade-offs.</p>
+        <span class="project-tag design">Design</span>
+        <span class="project-tag manufacturing">Manufacturing</span>
+      </div>
+      <div class="project-card">
+        <h4>Drone Arm Optimisation</h4>
+        <p>Design a quadcopter arm: minimise weight while meeting stiffness and strength targets. Compare 3 materials and 2 cross-sections.</p>
+        <span class="project-tag materials">Materials</span>
+        <span class="project-tag design">Design</span>
+      </div>
+      <div class="project-card">
+        <h4>Truss Bridge Analysis</h4>
+        <p>Analyse a simple truss bridge: method of joints, identify tension/compression members, calculate member forces, find critical member.</p>
+        <span class="project-tag mechanics">Mechanics</span>
+      </div>
+      <div class="project-card">
+        <h4>Heat Exchanger Sizing</h4>
+        <p>Size a simple counter-flow heat exchanger for a given duty. Calculate LMTD, required area, and evaluate material options.</p>
+        <span class="project-tag thermo">Thermo</span>
+        <span class="project-tag design">Design</span>
+      </div>
+      <div class="project-card">
+        <h4>Product DFM Teardown</h4>
+        <p>Disassemble a consumer product. Identify every manufacturing process used. Propose 3 changes to reduce cost or improve assembly.</p>
+        <span class="project-tag manufacturing">Manufacturing</span>
+      </div>
+      <div class="project-card">
+        <h4>Capstone: Full Design Study</h4>
+        <p>End-to-end redesign of a mechanical product. Requirements, concept, analysis, material selection, manufacturing, trade-off write-up.</p>
+        <span class="project-tag design">Design</span>
+        <span class="project-tag manufacturing">Manufacturing</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: METHOD ════════ -->
+  <div class="tab-panel" id="panel-method">
+    <h2 class="section-title">Study Method</h2>
+    <p class="section-desc">How to approach each week for maximum retention and real understanding.</p>
+
+    <h3 style="margin:24px 0 12px;font-size:1.05rem;">Three Parallel Tracks</h3>
+    <div class="principles">
+      <div class="principle-card">
+        <h4>Intuition</h4>
+        <p>Read widely. Gordon, Petroski, Vogel, Babinsky. Train yourself to see forces, trade-offs, failure, and flow in everyday objects.</p>
+      </div>
+      <div class="principle-card">
+        <h4>Fundamentals</h4>
+        <p>The formal spine: mechanics, materials, fluids, thermodynamics, design. Work problems by hand. Derive. Memorise governing equations.</p>
+      </div>
+      <div class="principle-card">
+        <h4>Making</h4>
+        <p>Apply everything: calculations, sketches, CAD, experiments. Small builds. The loop of analysis &rarr; build &rarr; reflect exposes ignorance.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:24px 0 12px;font-size:1.05rem;">Weekly Structure</h3>
+    <div class="principles">
+      <div class="principle-card" style="border-left-color:var(--green);">
+        <h4>Day 1: Concept Reading</h4>
+        <p>Read the assigned chapters. Highlight key ideas. Don't try to solve problems yet.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--amber);">
+        <h4>Days 2&ndash;4: Problems</h4>
+        <p>Worked examples first, then solve independently. Draw every diagram. Check units. No shortcuts.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--purple);">
+        <h4>Day 5: Mini-Project</h4>
+        <p>Apply the week's learning to one real object or system. Analyse, sketch, calculate.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--red);">
+        <h4>Day 6: Review</h4>
+        <p>Re-derive formulas from memory. Redraw diagrams. Explain a concept aloud as if teaching. Update your commonplace book.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:24px 0 12px;font-size:1.05rem;">Engineering Commonplace Book</h3>
+    <p class="section-desc">For each topic, record:</p>
+    <div class="commonplace">
+      <h3>Template: [Topic Name]</h3>
+      <div class="commonplace-field">
+        <label>Governing Principles</label>
+        <p>What are the fundamental laws or rules?</p>
+      </div>
+      <div class="commonplace-field">
+        <label>Key Equations</label>
+        <p>The essential formulas, derived and understood, not just copied.</p>
+      </div>
+      <div class="commonplace-field">
+        <label>Assumptions</label>
+        <p>What conditions must hold for these equations to apply?</p>
+      </div>
+      <div class="commonplace-field">
+        <label>Typical Scales &amp; Orders of Magnitude</label>
+        <p>What are the normal ranges? What would be surprising?</p>
+      </div>
+      <div class="commonplace-field">
+        <label>Classic Failure Modes</label>
+        <p>How does this go wrong? What breaks first and why?</p>
+      </div>
+      <div class="commonplace-field">
+        <label>Real Object That Embodies This</label>
+        <p>One physical thing you can point to that demonstrates the idea.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:24px 0 12px;font-size:1.05rem;">Core Habits</h3>
+    <div class="principles" style="grid-template-columns:1fr;">
+      <div class="principle-card" style="border-left-color:var(--green);">
+        <h4>Sketch constantly</h4>
+        <p>Free-body diagrams, flow patterns, stress distributions, concept sketches. Hand-drawing forces you to think about what's actually happening.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--amber);">
+        <h4>Learn estimation</h4>
+        <p>Engineering is sane approximation under constraints. Practice order-of-magnitude calculations. Know when 10% accuracy is enough.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--accent);">
+        <h4>Respect units</h4>
+        <p>Carry units through every calculation. Dimensional analysis catches errors before they propagate. If the units don't work, the answer is wrong.</p>
+      </div>
+      <div class="principle-card" style="border-left-color:var(--purple);">
+        <h4>Build a portfolio, not just notes</h4>
+        <p>A few rigorous design analyses are worth more than a hundred highlighted pages. Aim to produce work you could show someone.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ TAB: FORMULAS ════════ -->
+  <div class="tab-panel" id="panel-formulas">
+    <h2 class="section-title">Formula Reference Cards</h2>
+    <p class="section-desc">Quick-access equations organised by topic. Click to expand.</p>
+
+    <!-- MECHANICS -->
+    <div class="formula-section">
+      <div class="formula-section-title">Mechanics</div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Equilibrium</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq">&Sigma;<span class="var">F</span> = 0 &nbsp;&nbsp;&amp;&nbsp;&nbsp; &Sigma;<span class="var">M</span> = 0</div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Rigid body, static (no acceleration), concurrent or non-concurrent force system.</p><strong>When to use</strong><p>Any structure or component at rest or in steady motion. The starting point for all statics problems &mdash; always draw an FBD first.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Moment of a Force</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">M</span> = <span class="var">F</span> &times; <span class="var">d</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Perpendicular distance <span style="font-style:italic">d</span> from line of action to pivot. For vector form: <span style="font-style:italic">M</span> = <span style="font-style:italic">r</span> &times; <span style="font-style:italic">F</span>.</p><strong>When to use</strong><p>Calculating torque about a point. Essential for beam reactions, lever problems, and rotational equilibrium.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Bending Stress</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">&sigma;</span> = <span class="var">M</span><span class="var">y</span> / <span class="var">I</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Linear elastic material, small deflections, plane sections remain plane (Euler-Bernoulli beam theory).</p><strong>When to use</strong><p>Finding maximum stress in beams. <span style="font-style:italic">M</span> = bending moment, <span style="font-style:italic">y</span> = distance from neutral axis, <span style="font-style:italic">I</span> = second moment of area.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Euler Buckling</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">P</span><span class="sub">cr</span> = <span class="var">&pi;</span><span class="sup">2</span><span class="var">EI</span> / <span class="var">L</span><span class="sub">e</span><span class="sup">2</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Slender column, elastic material, ideal (no initial imperfections), axial load only.</p><strong>When to use</strong><p>Predicting critical buckling load for columns. <span style="font-style:italic">L<sub>e</sub></span> = effective length (depends on end conditions). Check slenderness ratio first.</p></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- MATERIALS -->
+    <div class="formula-section">
+      <div class="formula-section-title">Materials</div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Stress-Strain (Hooke's Law)</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">&sigma;</span> = <span class="var">E</span><span class="var">&epsilon;</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Linear elastic region only, isotropic material, uniaxial stress state.</p><strong>When to use</strong><p>Relating stress and strain below yield. <span style="font-style:italic">E</span> = Young's modulus (steel &asymp; 200 GPa, aluminium &asymp; 70 GPa).</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Yield Criteria</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><strong>Von Mises:</strong> <span class="var">&sigma;</span><span class="sub">e</span> = &radic;(<span class="var">&sigma;</span><span class="sub">1</span><span class="sup">2</span> &minus; <span class="var">&sigma;</span><span class="sub">1</span><span class="var">&sigma;</span><span class="sub">2</span> + <span class="var">&sigma;</span><span class="sub">2</span><span class="sup">2</span>)</div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Ductile material, isotropic. Tresca (max shear) is simpler but more conservative.</p><strong>When to use</strong><p>Checking if a component yields under combined loading. Compare <span style="font-style:italic">&sigma;<sub>e</sub></span> with <span style="font-style:italic">&sigma;<sub>y</sub></span>.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Fatigue (S-N Curve)</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">&sigma;</span><span class="sub">a</span> = <span class="var">&sigma;</span><span class="sub">f</span>&prime; (2<span class="var">N</span><span class="sub">f</span>)<span class="sup">b</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Constant amplitude, fully reversed loading. Modify with Goodman/Gerber for mean stress.</p><strong>When to use</strong><p>Predicting fatigue life. Steel endurance limit &asymp; 0.5 &times; UTS. Always apply surface, size, and reliability correction factors.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Ashby Material Indices</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><strong>Light &amp; stiff:</strong> <span class="var">E</span><span class="sup">1/3</span> / <span class="var">&rho;</span> &nbsp;&nbsp; <strong>Light &amp; strong:</strong> <span class="var">&sigma;</span><span class="sub">y</span><span class="sup">2/3</span> / <span class="var">&rho;</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Single objective optimisation with one free variable. Geometry fixed.</p><strong>When to use</strong><p>Material selection using Ashby charts. Index depends on loading (beam, plate, tie) and objective (min weight, cost).</p></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- FLUIDS -->
+    <div class="formula-section">
+      <div class="formula-section-title">Fluids</div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Bernoulli's Equation</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">P</span> + &frac12;<span class="var">&rho;v</span><span class="sup">2</span> + <span class="var">&rho;gz</span> = const</div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Steady, incompressible, inviscid flow along a streamline. No work or heat transfer.</p><strong>When to use</strong><p>Relating pressure and velocity in flow. Pitot tubes, venturi meters, tank draining, simple wing analysis.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Continuity Equation</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">A</span><span class="sub">1</span><span class="var">v</span><span class="sub">1</span> = <span class="var">A</span><span class="sub">2</span><span class="var">v</span><span class="sub">2</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Steady, incompressible flow. For compressible: <span style="font-style:italic">&rho;Av</span> = const.</p><strong>When to use</strong><p>Mass conservation in pipes, nozzles, ducts. Use with Bernoulli to solve for unknown velocities or pressures.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Reynolds Number</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">Re</span> = <span class="var">&rho;vL</span> / <span class="var">&mu;</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Newtonian fluid. <span style="font-style:italic">L</span> = characteristic length (diameter for pipes, chord for aerofoils).</p><strong>When to use</strong><p>Determining flow regime. Pipe: laminar &lt; 2300, turbulent &gt; 4000. Flat plate transition &asymp; 5&times;10<sup>5</sup>.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Darcy-Weisbach</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">h</span><span class="sub">f</span> = <span class="var">f</span> (<span class="var">L</span>/<span class="var">D</span>) (<span class="var">v</span><span class="sup">2</span> / 2<span class="var">g</span>)</div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Fully developed, steady pipe flow. Friction factor <span style="font-style:italic">f</span> from Moody chart (depends on Re and roughness).</p><strong>When to use</strong><p>Calculating head loss in pipes. Add minor losses (<span style="font-style:italic">K v<sup>2</sup>/2g</span>) for fittings, valves, bends.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Drag Equation</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">F</span><span class="sub">D</span> = &frac12;<span class="var">C</span><span class="sub">D</span><span class="var">&rho;Av</span><span class="sup">2</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p><span style="font-style:italic">C<sub>D</sub></span> depends on shape and Re. <span style="font-style:italic">A</span> = reference area (frontal or planform).</p><strong>When to use</strong><p>Estimating drag on vehicles, buildings, particles. Sphere C<sub>D</sub> &asymp; 0.47 (turbulent), flat plate &asymp; 1.2.</p></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- THERMO -->
+    <div class="formula-section">
+      <div class="formula-section-title">Thermodynamics</div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>First Law</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">Q</span> &minus; <span class="var">W</span> = &Delta;<span class="var">U</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Closed system. For open (steady-flow): includes enthalpy, KE, PE terms.</p><strong>When to use</strong><p>Energy balance on any system. Sign convention: <span style="font-style:italic">Q</span> in positive, <span style="font-style:italic">W</span> out positive (engineering convention).</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Second Law &amp; Entropy</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq">&Delta;<span class="var">S</span><span class="sub">univ</span> &ge; 0 &nbsp;&nbsp;&amp;&nbsp;&nbsp; <span class="var">dS</span> = <span class="var">&delta;Q</span><span class="sub">rev</span> / <span class="var">T</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Entropy always increases in isolated systems. Equality holds for reversible processes.</p><strong>When to use</strong><p>Checking process direction, calculating irreversibility, determining maximum possible efficiency.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Carnot Efficiency</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">&eta;</span><span class="sub">Carnot</span> = 1 &minus; <span class="var">T</span><span class="sub">C</span> / <span class="var">T</span><span class="sub">H</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Reversible cycle, temperatures in Kelvin. No real engine achieves this.</p><strong>When to use</strong><p>Maximum possible efficiency between two temperature reservoirs. Use as benchmark for real cycles.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Heat Transfer Modes</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq">
+            <strong>Fourier:</strong> <span class="var">q</span> = &minus;<span class="var">k</span> d<span class="var">T</span>/d<span class="var">x</span><br>
+            <strong>Newton:</strong> <span class="var">q</span> = <span class="var">h</span>(<span class="var">T</span><span class="sub">s</span> &minus; <span class="var">T</span><span class="sub">&infin;</span>)<br>
+            <strong>Stefan-Boltzmann:</strong> <span class="var">q</span> = <span class="var">&epsilon;&sigma;T</span><span class="sup">4</span>
+          </div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Fourier: 1D steady conduction. Newton: convection with constant <span style="font-style:italic">h</span>. S-B: grey body radiation.</p><strong>When to use</strong><p>Conduction through walls, convection from surfaces, radiation at high temperatures. Often combined in series/parallel thermal resistance networks.</p></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- DESIGN -->
+    <div class="formula-section">
+      <div class="formula-section-title">Design</div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Safety Factor</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">n</span> = <span class="var">&sigma;</span><span class="sub">allow</span> / <span class="var">&sigma;</span><span class="sub">actual</span></div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Known loads and material properties. Higher FoS for uncertain loads, brittle materials, or safety-critical parts.</p><strong>When to use</strong><p>Typical values: 1.5&ndash;2 (ductile, known loads), 3&ndash;4 (brittle or uncertain), 5+ (safety-critical).</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Tolerance Stack-Up</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq">
+            <strong>Worst case:</strong> <span class="var">T</span><span class="sub">total</span> = &Sigma;<span class="var">t</span><span class="sub">i</span><br>
+            <strong>Statistical:</strong> <span class="var">T</span><span class="sub">total</span> = &radic;(&Sigma;<span class="var">t</span><span class="sub">i</span><span class="sup">2</span>)
+          </div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Worst-case: all tolerances at limits simultaneously. Statistical (RSS): normal distribution, independent dimensions.</p><strong>When to use</strong><p>Checking assembly fits. Worst-case guarantees fit. RSS gives realistic estimate for production volumes.</p></div>
+        </div></div>
+      </div>
+
+      <div class="formula-card" onclick="this.classList.toggle('open')">
+        <div class="formula-header"><h4>Decision Matrix</h4><svg class="formula-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="formula-body"><div class="formula-content">
+          <div class="formula-eq"><span class="var">Score</span> = &Sigma; (<span class="var">w</span><span class="sub">i</span> &times; <span class="var">r</span><span class="sub">i</span>)</div>
+          <div class="formula-meta"><strong>Assumptions</strong><p>Criteria weights sum to 1. Ratings on consistent scale (e.g. 1&ndash;5). Independent criteria.</p><strong>When to use</strong><p>Comparing design concepts objectively. List criteria (weight, cost, strength, ease of manufacture), weight by importance, rate each concept, sum weighted scores. Document your reasoning.</p></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════ TIMER WIDGET ════ -->
+<div class="timer-widget">
+  <div class="timer-panel" id="timerPanel">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;text-align:center;">Study Timer</div>
+    <div class="timer-presets">
+      <button class="timer-preset active" data-mins="25">25m</button>
+      <button class="timer-preset" data-mins="50">50m</button>
+      <button class="timer-preset" data-mins="5">5m</button>
+      <button class="timer-preset" data-mins="0">Custom</button>
+    </div>
+    <div class="timer-display" id="timerDisplay">25:00</div>
+    <div class="timer-controls">
+      <button class="timer-btn primary" id="timerStart">Start</button>
+      <button class="timer-btn" id="timerReset">Reset</button>
+    </div>
+    <div class="timer-total" id="timerTotal">Today: 0 min</div>
+  </div>
+  <button class="timer-toggle" id="timerToggle" title="Study Timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  </button>
+</div>
+
+<!-- ════ TOAST CONTAINER ════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════ CONFETTI CONTAINER ════ -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+(function() {
+  // ════════════════════════════════════════════
+  //  STORAGE HELPERS
+  // ════════════════════════════════════════════
+  const NS = 'eng-study-';
+  function store(key, val) { localStorage.setItem(NS + key, JSON.stringify(val)); }
+  function load(key, fallback) { try { return JSON.parse(localStorage.getItem(NS + key)) || fallback; } catch { return fallback; } }
+
+  const MONTH_NAMES = ['','Intuition & Mechanics','Materials','Fluids','Thermo & Energy','Design','Manufacturing & Systems'];
+  const MONTH_COLORS = ['','var(--accent)','var(--green)','var(--amber)','var(--red)','var(--purple)','#ec4899'];
+
+  // ════════════════════════════════════════════
+  //  TAB SWITCHING
+  // ════════════════════════════════════════════
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ════════════════════════════════════════════
+  //  MONTH ACCORDION
+  // ════════════════════════════════════════════
+  window.toggleMonth = function(header) {
+    header.closest('.month-card').classList.toggle('open');
+  };
+
+  // ════════════════════════════════════════════
+  //  PROGRESS TRACKING
+  // ════════════════════════════════════════════
+  function loadProgress() { return load('progress', {}); }
+  function saveProgress(data) { store('progress', data); }
+
+  const allChecks = document.querySelectorAll('.task-check');
+  const progress = loadProgress();
+  allChecks.forEach(cb => {
+    if (progress[cb.dataset.id]) cb.checked = true;
+    cb.addEventListener('change', () => {
+      const p = loadProgress();
+      if (cb.checked) { p[cb.dataset.id] = true; trackDate(); }
+      else delete p[cb.dataset.id];
+      saveProgress(p);
+      updateAll();
+      checkMilestones();
+      checkMonthCompletion(cb);
+    });
+  });
+
+  function updateProgress() {
+    const p = loadProgress();
+    const total = allChecks.length;
+    const done = Object.keys(p).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('progressLabel').textContent = done + ' / ' + total + ' tasks';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function updateMonthStatuses() {
+    const p = loadProgress();
+    document.querySelectorAll('.month-card').forEach(card => {
+      const checks = card.querySelectorAll('.task-check');
+      const total = checks.length;
+      let done = 0;
+      checks.forEach(c => { if (p[c.dataset.id]) done++; });
+      const badge = card.querySelector('[data-status]');
+      const mn = card.dataset.month;
+      // Completion badge
+      let mb = card.querySelector('.month-badge');
+      if (!mb) {
+        mb = document.createElement('span');
+        mb.className = 'month-badge';
+        mb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01z"/></svg>';
+        badge.parentNode.insertBefore(mb, badge);
+      }
+      if (done === 0) {
+        badge.textContent = 'Not started'; badge.className = 'month-status not-started';
+        card.classList.remove('completed'); mb.classList.remove('earned');
+      } else if (done < total) {
+        badge.textContent = done + '/' + total; badge.className = 'month-status in-progress';
+        card.classList.remove('completed'); mb.classList.remove('earned');
+      } else {
+        badge.textContent = 'Complete'; badge.className = 'month-status done';
+        card.classList.add('completed'); mb.classList.add('earned');
+      }
+    });
+  }
+
+  function updateAll() { updateProgress(); updateMonthStatuses(); updateDashboard(); }
+
+  // ════════════════════════════════════════════
+  //  ACTIVITY DATE TRACKING
+  // ════════════════════════════════════════════
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function trackDate() {
+    const dates = load('dates', {});
+    const d = today();
+    dates[d] = (dates[d] || 0) + 1;
+    store('dates', dates);
+  }
+
+  // ════════════════════════════════════════════
+  //  DASHBOARD
+  // ════════════════════════════════════════════
+  function updateDashboard() {
+    const dates = load('dates', {});
+    const p = loadProgress();
+    const timerLog = load('timer', {});
+
+    // Streak
+    let streak = 0;
+    const d = new Date();
+    // Check today first, if no activity today start from yesterday
+    let checkDate = new Date(d);
+    if (!dates[checkDate.toISOString().slice(0,10)]) {
+      checkDate.setDate(checkDate.getDate() - 1);
+    }
+    while (dates[checkDate.toISOString().slice(0,10)]) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    }
+    document.getElementById('dashStreak').textContent = streak;
+
+    // Study time
+    let totalMins = 0;
+    Object.values(timerLog).forEach(v => totalMins += v);
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    document.getElementById('dashTime').textContent = hrs > 0 ? hrs + 'h ' + mins + 'm' : mins + 'm';
+
+    // Heatmap (last 20 weeks)
+    const heatmap = document.getElementById('heatmap');
+    heatmap.innerHTML = '';
+    const weeks = 20;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (weeks * 7 - 1) - startDate.getDay());
+    for (let w = 0; w < weeks; w++) {
+      const col = document.createElement('div');
+      col.className = 'heatmap-col';
+      for (let dow = 0; dow < 7; dow++) {
+        const cellDate = new Date(startDate);
+        cellDate.setDate(cellDate.getDate() + w * 7 + dow);
+        const ds = cellDate.toISOString().slice(0, 10);
+        const cell = document.createElement('div');
+        cell.className = 'heatmap-cell';
+        const count = dates[ds] || 0;
+        if (count >= 5) cell.classList.add('l4');
+        else if (count >= 3) cell.classList.add('l3');
+        else if (count >= 2) cell.classList.add('l2');
+        else if (count >= 1) cell.classList.add('l1');
+        cell.title = ds + ': ' + count + ' tasks';
+        col.appendChild(cell);
+      }
+      heatmap.appendChild(col);
+    }
+
+    // Month progress bars
+    const monthBars = document.getElementById('monthBars');
+    monthBars.innerHTML = '';
+    for (let m = 1; m <= 6; m++) {
+      const card = document.querySelector('.month-card[data-month="'+m+'"]');
+      if (!card) continue;
+      const checks = card.querySelectorAll('.task-check');
+      const total = checks.length;
+      let done = 0;
+      checks.forEach(c => { if (p[c.dataset.id]) done++; });
+      const pct = total ? Math.round(done / total * 100) : 0;
+      const item = document.createElement('div');
+      item.className = 'month-bar-item';
+      item.innerHTML = '<div class="month-bar-label"><span>M' + m + '</span><span>' + pct + '%</span></div>' +
+        '<div class="month-bar-track"><div class="month-bar-fill m' + m + '" style="width:' + pct + '%"></div></div>';
+      monthBars.appendChild(item);
+    }
+
+    // Next up
+    let nextTask = null, nextMonth = '';
+    for (let m = 1; m <= 6; m++) {
+      const card = document.querySelector('.month-card[data-month="'+m+'"]');
+      if (!card) continue;
+      const checks = card.querySelectorAll('.task-check');
+      for (const c of checks) {
+        if (!p[c.dataset.id]) {
+          const label = c.nextElementSibling;
+          nextTask = label ? label.textContent.trim() : c.dataset.id;
+          nextMonth = 'Month ' + m + ': ' + MONTH_NAMES[m];
+          break;
+        }
+      }
+      if (nextTask) break;
+    }
+    document.getElementById('nextUpTask').textContent = nextTask || 'All tasks complete!';
+    document.getElementById('nextUpMonth').textContent = nextTask ? nextMonth : '';
+  }
+
+  window.goToNextTask = function() {
+    const p = loadProgress();
+    for (let m = 1; m <= 6; m++) {
+      const card = document.querySelector('.month-card[data-month="'+m+'"]');
+      if (!card) continue;
+      const checks = card.querySelectorAll('.task-check');
+      for (const c of checks) {
+        if (!p[c.dataset.id]) {
+          // Switch to roadmap tab
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          document.querySelector('[data-tab="roadmap"]').classList.add('active');
+          document.getElementById('panel-roadmap').classList.add('active');
+          // Open month
+          card.classList.add('open');
+          // Scroll to task
+          setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+          c.parentElement.style.background = 'var(--accent-dim)';
+          setTimeout(() => c.parentElement.style.background = '', 2000);
+          return;
+        }
+      }
+    }
+  };
+
+  // ════════════════════════════════════════════
+  //  NOTES SYSTEM
+  // ════════════════════════════════════════════
+  const pencilSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 1.5l3 3L5 14H2v-3z"/></svg>';
+
+  function initNotes() {
+    const notes = load('notes', {});
+    document.querySelectorAll('.task-item').forEach(item => {
+      const cb = item.querySelector('.task-check');
+      if (!cb) return;
+      const id = cb.dataset.id;
+
+      // Dot indicator
+      const dot = document.createElement('span');
+      dot.className = 'note-dot' + (notes[id] ? ' visible' : '');
+      item.appendChild(dot);
+
+      // Pencil button
+      const btn = document.createElement('button');
+      btn.className = 'note-btn' + (notes[id] ? ' has-note' : '');
+      btn.innerHTML = pencilSVG;
+      btn.title = 'Add note';
+      item.appendChild(btn);
+
+      // Note area
+      const area = document.createElement('div');
+      area.className = 'note-area';
+      area.innerHTML = '<textarea placeholder="Your notes...">' + (notes[id] || '') + '</textarea>';
+      item.appendChild(area);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        area.classList.toggle('open');
+        if (area.classList.contains('open')) area.querySelector('textarea').focus();
+      });
+
+      area.querySelector('textarea').addEventListener('input', (e) => {
+        const n = load('notes', {});
+        if (e.target.value.trim()) {
+          n[id] = e.target.value;
+          btn.classList.add('has-note');
+          dot.classList.add('visible');
+        } else {
+          delete n[id];
+          btn.classList.remove('has-note');
+          dot.classList.remove('visible');
+        }
+        store('notes', n);
+      });
+    });
+  }
+
+  function initReflections() {
+    const refs = load('reflections', {});
+    document.querySelectorAll('.month-card').forEach(card => {
+      const m = card.dataset.month;
+      const content = card.querySelector('.month-content');
+      if (!content) return;
+      const box = document.createElement('div');
+      box.className = 'reflection-box';
+      box.innerHTML = '<h4>Monthly Reflection</h4>' +
+        '<p>What surprised you? What do you still not understand? What would you do differently?</p>' +
+        '<textarea placeholder="Write your reflection...">' + (refs[m] || '') + '</textarea>';
+      content.appendChild(box);
+      box.querySelector('textarea').addEventListener('input', (e) => {
+        const r = load('reflections', {});
+        if (e.target.value.trim()) r[m] = e.target.value;
+        else delete r[m];
+        store('reflections', r);
+      });
+    });
+  }
+
+  // ════════════════════════════════════════════
+  //  STUDY TIMER
+  // ════════════════════════════════════════════
+  let timerInterval = null, timerRunning = false, timerSeconds = 25 * 60, timerDuration = 25 * 60;
+
+  document.getElementById('timerToggle').addEventListener('click', () => {
+    document.getElementById('timerPanel').classList.toggle('open');
+  });
+
+  function renderTimer() {
+    const m = Math.floor(timerSeconds / 60);
+    const s = timerSeconds % 60;
+    document.getElementById('timerDisplay').textContent =
+      String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  document.querySelectorAll('.timer-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.timer-preset').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mins = parseInt(btn.dataset.mins);
+      if (mins === 0) {
+        const custom = prompt('Enter minutes:', '45');
+        if (custom && !isNaN(custom) && parseInt(custom) > 0) {
+          timerDuration = parseInt(custom) * 60;
+        } else return;
+      } else {
+        timerDuration = mins * 60;
+      }
+      timerSeconds = timerDuration;
+      timerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('timerStart').textContent = 'Start';
+      renderTimer();
+    });
+  });
+
+  document.getElementById('timerStart').addEventListener('click', () => {
+    if (timerRunning) {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('timerStart').textContent = 'Start';
+    } else {
+      if (timerSeconds <= 0) { timerSeconds = timerDuration; renderTimer(); }
+      timerRunning = true;
+      document.getElementById('timerStart').textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        renderTimer();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('timerStart').textContent = 'Start';
+          logTimerSession();
+          playTimerBeep();
+          showToast('Timer complete! Great study session.');
+        }
+      }, 1000);
+    }
+  });
+
+  document.getElementById('timerReset').addEventListener('click', () => {
+    timerRunning = false;
+    clearInterval(timerInterval);
+    timerSeconds = timerDuration;
+    document.getElementById('timerStart').textContent = 'Start';
+    renderTimer();
+  });
+
+  function logTimerSession() {
+    const log = load('timer', {});
+    const d = today();
+    log[d] = (log[d] || 0) + Math.round(timerDuration / 60);
+    store('timer', log);
+    timerSeconds = timerDuration;
+    renderTimer();
+    updateTimerTotal();
+    updateDashboard();
+    trackDate();
+  }
+
+  function updateTimerTotal() {
+    const log = load('timer', {});
+    const d = today();
+    const todayMins = log[d] || 0;
+    document.getElementById('timerTotal').textContent = 'Today: ' + todayMins + ' min';
+  }
+
+  function playTimerBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.2, 0.4].forEach(delay => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + 0.15);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + 0.15);
+      });
+    } catch(e) {}
+  }
+
+  // ════════════════════════════════════════════
+  //  TOASTS
+  // ════════════════════════════════════════════
+  function showToast(msg, icon) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = (icon || '') + ' ' + msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3100);
+  }
+
+  // ════════════════════════════════════════════
+  //  MILESTONES
+  // ════════════════════════════════════════════
+  function checkMilestones() {
+    const p = loadProgress();
+    const total = allChecks.length;
+    const done = Object.keys(p).length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const milestones = load('milestones', {});
+    const thresholds = [25, 50, 75, 100];
+    thresholds.forEach(t => {
+      if (pct >= t && !milestones[t]) {
+        milestones[t] = true;
+        store('milestones', milestones);
+        if (t === 100) {
+          showToast('You completed the entire programme!', '<span style="font-size:1.2em">&#127942;</span>');
+          fireConfetti();
+        } else {
+          showToast(t + '% milestone reached!', '<span style="font-size:1.2em">&#127775;</span>');
+        }
+      }
+    });
+  }
+
+  // ════════════════════════════════════════════
+  //  MONTH COMPLETION + CONFETTI
+  // ════════════════════════════════════════════
+  function checkMonthCompletion(cb) {
+    const card = cb.closest('.month-card');
+    if (!card) return;
+    const m = card.dataset.month;
+    const checks = card.querySelectorAll('.task-check');
+    const p = loadProgress();
+    let done = 0;
+    checks.forEach(c => { if (p[c.dataset.id]) done++; });
+    const completed = load('monthsCompleted', {});
+    if (done === checks.length && !completed[m]) {
+      completed[m] = true;
+      store('monthsCompleted', completed);
+      fireConfetti();
+      showToast('Month ' + m + ' complete!', '<span style="font-size:1.2em">&#127941;</span>');
+    } else if (done < checks.length && completed[m]) {
+      delete completed[m];
+      store('monthsCompleted', completed);
+    }
+  }
+
+  function fireConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#a855f7', '#ec4899', '#fff'];
+    for (let i = 0; i < 80; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.top = '-10px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (Math.random() * 8 + 6) + 'px';
+      piece.style.height = (Math.random() * 8 + 6) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+      piece.style.animationDelay = (Math.random() * 0.5) + 's';
+      container.appendChild(piece);
+    }
+    setTimeout(() => container.innerHTML = '', 4000);
+  }
+
+  // ════════════════════════════════════════════
+  //  EXPORT / IMPORT
+  // ════════════════════════════════════════════
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key.startsWith(NS)) data[key] = localStorage.getItem(key);
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'eng-study-backup-' + today() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    store('backup-date', today());
+    updateBackupLabel();
+    showToast('Progress exported!');
+  });
+
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+
+  document.getElementById('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        Object.keys(data).forEach(key => localStorage.setItem(key, data[key]));
+        // Restore checkbox state
+        const p = loadProgress();
+        allChecks.forEach(cb => { cb.checked = !!p[cb.dataset.id]; });
+        // Restore notes
+        const notes = load('notes', {});
+        document.querySelectorAll('.note-btn').forEach(btn => {
+          const item = btn.closest('.task-item');
+          const cb = item.querySelector('.task-check');
+          const id = cb.dataset.id;
+          const area = item.querySelector('.note-area textarea');
+          const dot = item.querySelector('.note-dot');
+          if (notes[id]) {
+            area.value = notes[id]; btn.classList.add('has-note'); dot.classList.add('visible');
+          } else {
+            area.value = ''; btn.classList.remove('has-note'); dot.classList.remove('visible');
+          }
+        });
+        // Restore reflections
+        const refs = load('reflections', {});
+        document.querySelectorAll('.month-card').forEach(card => {
+          const m = card.dataset.month;
+          const ta = card.querySelector('.reflection-box textarea');
+          if (ta) ta.value = refs[m] || '';
+        });
+        updateAll();
+        updateTimerTotal();
+        updateBackupLabel();
+        showToast('Progress restored!');
+      } catch(err) { showToast('Import failed: invalid file'); }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function updateBackupLabel() {
+    const d = load('backup-date', null);
+    const el = document.getElementById('backupLabel');
+    el.textContent = d ? 'Backed up: ' + d : '';
+  }
+
+  // ════════════════════════════════════════════
+  //  SEARCH
+  // ════════════════════════════════════════════
+  const searchInput = document.getElementById('searchInput');
+  const searchKbd = document.getElementById('searchKbd');
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === 'Escape') { searchInput.blur(); clearSearch(); }
+  });
+
+  searchInput.addEventListener('focus', () => searchKbd.style.display = 'none');
+  searchInput.addEventListener('blur', () => { if (!searchInput.value) searchKbd.style.display = ''; });
+
+  searchInput.addEventListener('input', () => {
+    clearSearch();
+    const q = searchInput.value.trim().toLowerCase();
+    if (q.length < 2) return;
+
+    // Search across all panels
+    const panels = ['panel-roadmap', 'panel-reading', 'panel-projects', 'panel-formulas', 'panel-method'];
+    let firstMatch = null, matchPanel = null;
+
+    panels.forEach(pid => {
+      const panel = document.getElementById(pid);
+      if (!panel) return;
+      const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, null);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const text = node.textContent.toLowerCase();
+        if (text.includes(q)) {
+          const parent = node.parentElement;
+          if (parent && !parent.classList.contains('search-highlight')) {
+            // Wrap match in highlight
+            const idx = text.indexOf(q);
+            const before = node.textContent.slice(0, idx);
+            const match = node.textContent.slice(idx, idx + q.length);
+            const after = node.textContent.slice(idx + q.length);
+            const span = document.createElement('span');
+            span.className = 'search-highlight';
+            span.textContent = match;
+            const frag = document.createDocumentFragment();
+            if (before) frag.appendChild(document.createTextNode(before));
+            frag.appendChild(span);
+            if (after) frag.appendChild(document.createTextNode(after));
+            node.parentNode.replaceChild(frag, node);
+            if (!firstMatch) { firstMatch = span; matchPanel = pid; }
+          }
+        }
+      }
+    });
+
+    if (firstMatch && matchPanel) {
+      // Switch to the right tab
+      const tabName = matchPanel.replace('panel-', '');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const targetTab = document.querySelector('[data-tab="' + tabName + '"]');
+      if (targetTab) targetTab.classList.add('active');
+      document.getElementById(matchPanel).classList.add('active');
+      // Open parent month card if needed
+      const card = firstMatch.closest('.month-card');
+      if (card) card.classList.add('open');
+      const fcard = firstMatch.closest('.formula-card');
+      if (fcard) fcard.classList.add('open');
+      setTimeout(() => firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+    }
+  });
+
+  function clearSearch() {
+    document.querySelectorAll('.search-highlight').forEach(el => {
+      const parent = el.parentNode;
+      parent.replaceChild(document.createTextNode(el.textContent), el);
+      parent.normalize();
+    });
+  }
+
+  // ════════════════════════════════════════════
+  //  INIT
+  // ════════════════════════════════════════════
+  initNotes();
+  initReflections();
+  updateAll();
+  updateTimerTotal();
+  updateBackupLabel();
+  renderTimer();
+
+})();
+</script>
+
+</body>
+</html>
